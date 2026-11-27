@@ -297,3 +297,5 @@ tag c:dusts/ender_pearl → Fully à 70 % reste inchangée ; le combustible dist
 les deux recettes. Récolter le nouveau Flawless Entro retourne Mostly, même avec
 Silk Touch. Les quinze familles IOE utilisent aussi le cristal Certus chargé ;
 aucun autre accès Aggregator ni recette de rang usurable supplémentaire n'est ajouté.
+Une tentative achevée consomme le Certus chargé même si le tirage échoue ; le bloc
+d'entrée reste alors au rang Flawed (Mostly pour Entro).

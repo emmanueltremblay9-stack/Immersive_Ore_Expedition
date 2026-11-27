@@ -109,3 +109,4 @@ restent distincts. Aucun contrôle visuel client n'est revendiqué pour cette id
 La fabrication Entro normalisée utilise Mostly + Certus chargé, 5 % et le même
 coût FE par tentative. La poussière de perle conserve la réparation native vers
 Fully à 70 % ; le combustible sélectionne la voie sans nouveau mode de machine.
+Un échec consomme le Certus chargé mais laisse le cœur d'entrée à Mostly.
