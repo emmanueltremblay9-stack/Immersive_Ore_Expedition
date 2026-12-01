@@ -186,7 +186,6 @@ public final class AbandonedProspectorCampComposer {
                     .above(Math.max(1, active.qualitySpec().postHeight() - 1));
             put(blocks, payloads, shortenedPost, Blocks.AIR.defaultBlockState());
         }
-        fadeApproachPath(blocks, payloads, roles, context);
         addSafeDecayAccents(blocks, payloads, roles, context, familyIntrusionCount(context.visualFamily()));
     }
 
@@ -316,36 +315,9 @@ public final class AbandonedProspectorCampComposer {
         addSafeDecayAccents(blocks, payloads, roles, context, Math.min(1, familyIntrusionCount(
                 context.visualFamily()
         )));
-        emphasizeExitRoute(blocks, payloads, roles, context.visualFamily());
     }
 
     private static final long ABANDONED_EVACUATION_SALT = 0xE8B13C579A6402DFL;
-
-    private static void fadeApproachPath(
-            Map<BlockPos, BlockState> blocks,
-            Map<BlockPos, ExpeditionBlockEntityPayload> payloads,
-            Map<BlockPos, ProspectorCampOutcropComposer.ComponentRole> roles,
-            ProspectorCampContext context
-    ) {
-        List<BlockPos> path = columnsForRole(roles, ProspectorCampOutcropComposer.ComponentRole.PATH);
-        if (path.isEmpty()) {
-            throw new IllegalStateException("Weathered abandoned camp has no approach path");
-        }
-        BlockPos faded = path.get(deterministicIndex(context, WEATHERED_EDGE_SALT ^ 0x52L, path.size()));
-        put(blocks, payloads, faded.below(), decayAccentBlock(context.visualFamily()).defaultBlockState());
-    }
-
-    private static void emphasizeExitRoute(
-            Map<BlockPos, BlockState> blocks,
-            Map<BlockPos, ExpeditionBlockEntityPayload> payloads,
-            Map<BlockPos, ProspectorCampOutcropComposer.ComponentRole> roles,
-            ProspectorCampVisualFamily family
-    ) {
-        Block routeBlock = isRaised(family) ? planksBlock(family) : Blocks.COARSE_DIRT;
-        for (BlockPos pathColumn : columnsForRole(roles, ProspectorCampOutcropComposer.ComponentRole.PATH)) {
-            put(blocks, payloads, pathColumn.below(), routeBlock.defaultBlockState());
-        }
-    }
 
     private static void addCollapsedDetour(
             Map<BlockPos, BlockState> blocks,

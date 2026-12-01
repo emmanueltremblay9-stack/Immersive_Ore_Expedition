@@ -1658,3 +1658,21 @@ production camp guard. All 480 distinct source chunks, placements, confirmations
 signatures and replay checks remain. Only test coordinates change; no production
 chunk-loading policy, heap, dependency, security or gameplay setting changes.
 Exact qualification must restart at the corrected source.
+
+### Sentiers PATH des camps — uniformisation ciblée
+
+Le commit source code/tests `4d859df25600b56536da0202e544c75c42d5dc61` remplace
+les revêtements biomes du rôle `ComponentRole.PATH` par `minecraft:dirt_path` pour
+les huit familles non aquatiques déjà admises. Le composeur abandonné conserve ce
+sol sous les colonnes PATH encore ouvertes; les sols des détours classés `ACCESS`,
+les fondations, terrains familiaux, decks surélevés, entrées et géométrie restent
+inchangés. Le contrôle de surface existant continue de refuser les sols couverts de
+fluide; aucune compensation par drainage ou changement de structure.
+
+Les régressions vérifient les cinq qualités et huit familles actives, les 18 couples
+qualité/état abandonné en Conifer et Wetland, deux blocs libres au-dessus du PATH et
+la joignabilité abandonnée. Un GameTest applique un plan Wetland DRY dans un niveau
+serveur, contrôle support/collision/dégagement, puis notifie les voisins et vérifie
+que le revêtement ne se convertit pas. Les validateurs Python camp/abandonné et
+`git diff --check` passent. CI hébergée sur la tête exacte de la PR reste requise;
+aucun JAR, installation, activation, fusion ou publication n'est produit par ce cycle.

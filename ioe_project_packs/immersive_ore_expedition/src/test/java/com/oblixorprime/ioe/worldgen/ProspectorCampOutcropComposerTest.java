@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -16,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -329,6 +331,8 @@ class ProspectorCampOutcropComposerTest {
                     ));
         }
         assertTrue(composition.reservedColumnCount(ProspectorCampOutcropComposer.ComponentRole.PATH) > 0L);
+        assertClassifiedPathFloors(composition.blocks(), composition.reservedSurfaceColumns(),
+                quality + " / " + composition.visualFamily());
         Set<BlockPos> hatch = composition.shaftHatchColumns();
         assertEquals(9, hatch.size(), "The shaft hatch must reserve exactly nine columns");
         assertTrue(hatch.contains(shaftOrigin), "The shaft hatch must retain the shaft origin");
@@ -521,6 +525,36 @@ class ProspectorCampOutcropComposerTest {
             };
             assertEquals(Set.of(expectedLootTable), lootTables);
         }
+    }
+
+    private static void assertClassifiedPathFloors(
+            Map<BlockPos, BlockState> blocks,
+            Map<BlockPos, ProspectorCampOutcropComposer.ComponentRole> roles,
+            String diagnostic
+    ) {
+        Set<BlockPos> expectedPathFloors = new HashSet<>();
+        roles.forEach((column, role) -> {
+            if (role == ProspectorCampOutcropComposer.ComponentRole.PATH) {
+                expectedPathFloors.add(column.below());
+            }
+        });
+        Set<BlockPos> actualPathFloors = new HashSet<>();
+        blocks.forEach((pos, state) -> {
+            if (state.is(Blocks.DIRT_PATH)) {
+                actualPathFloors.add(pos);
+            }
+        });
+        assertFalse(expectedPathFloors.isEmpty(), diagnostic + " has no classified PATH floor");
+        assertEquals(expectedPathFloors, actualPathFloors,
+                diagnostic + " must use dirt_path only at classified PATH floors");
+        expectedPathFloors.forEach(floor -> {
+            assertEquals(Blocks.DIRT_PATH.defaultBlockState(), blocks.get(floor),
+                    diagnostic + " PATH material at " + floor);
+            assertTrue(blocks.get(floor.above()).isAir(),
+                    diagnostic + " PATH standing space is covered at " + floor);
+            assertTrue(blocks.get(floor.above(2)).isAir(),
+                    diagnostic + " PATH headroom is covered at " + floor);
+        });
     }
 
     private static int expectedVegetationCount(ProspectorCampVisualFamily family) {

@@ -136,20 +136,20 @@ public final class ProspectorCampOutcropComposer {
         while (cursor.getX() != destination.getX()) {
             if (!builder.isShaftHatchColumn(cursor)) {
                 builder.reserveOpenWorldColumn(cursor, ComponentRole.PATH);
-                builder.putWorld(cursor, palette.path().defaultBlockState());
+                builder.putWorld(cursor, Blocks.DIRT_PATH.defaultBlockState());
             }
             cursor = cursor.offset(Integer.signum(destination.getX() - cursor.getX()), 0, 0);
         }
         while (cursor.getZ() != destination.getZ()) {
             if (!builder.isShaftHatchColumn(cursor)) {
                 builder.reserveOpenWorldColumn(cursor, ComponentRole.PATH);
-                builder.putWorld(cursor, palette.path().defaultBlockState());
+                builder.putWorld(cursor, Blocks.DIRT_PATH.defaultBlockState());
             }
             cursor = cursor.offset(0, 0, Integer.signum(destination.getZ() - cursor.getZ()));
         }
         if (!builder.isShaftHatchColumn(destination)) {
             builder.reserveOpenWorldColumn(destination, ComponentRole.PATH);
-            builder.putWorld(destination, palette.path().defaultBlockState());
+            builder.putWorld(destination, Blocks.DIRT_PATH.defaultBlockState());
         }
     }
 
@@ -987,7 +987,6 @@ public final class ProspectorCampOutcropComposer {
             Block planks,
             Block roof,
             Block ground,
-            Block path,
             Block rock,
             Block rockAccent,
             Block vegetationGround,
@@ -998,28 +997,28 @@ public final class ProspectorCampOutcropComposer {
         private static Palette forFamily(ProspectorCampVisualFamily family) {
             return switch (family) {
                 case TEMPERATE -> new Palette(Blocks.OAK_LOG, Blocks.OAK_PLANKS, Blocks.WHITE_WOOL,
-                        Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.STONE, Blocks.ANDESITE,
+                        Blocks.COARSE_DIRT, Blocks.STONE, Blocks.ANDESITE,
                         Blocks.GRASS_BLOCK, Blocks.SHORT_GRASS, 2, false);
                 case CONIFER -> new Palette(Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.GRAY_WOOL,
-                        Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE,
+                        Blocks.PODZOL, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE,
                         Blocks.PODZOL, Blocks.FERN, 2, false);
                 case SNOWY -> new Palette(Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.LIGHT_GRAY_WOOL,
-                        Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.STONE, Blocks.COBBLESTONE,
+                        Blocks.GRAVEL, Blocks.STONE, Blocks.COBBLESTONE,
                         Blocks.COARSE_DIRT, Blocks.SPRUCE_LEAVES, 2, false);
                 case WETLAND -> new Palette(Blocks.MANGROVE_LOG, Blocks.MANGROVE_PLANKS, Blocks.BROWN_WOOL,
-                        Blocks.PACKED_MUD, Blocks.MANGROVE_PLANKS, Blocks.MUD_BRICKS, Blocks.MOSSY_COBBLESTONE,
+                        Blocks.PACKED_MUD, Blocks.MUD_BRICKS, Blocks.MOSSY_COBBLESTONE,
                         Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET, 2, true);
                 case TROPICAL -> new Palette(Blocks.JUNGLE_LOG, Blocks.JUNGLE_PLANKS, Blocks.YELLOW_WOOL,
-                        Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT, Blocks.MOSSY_COBBLESTONE, Blocks.TUFF,
+                        Blocks.ROOTED_DIRT, Blocks.MOSSY_COBBLESTONE, Blocks.TUFF,
                         Blocks.ROOTED_DIRT, Blocks.FERN, 3, true);
                 case ARID -> new Palette(Blocks.ACACIA_LOG, Blocks.ACACIA_PLANKS, Blocks.WHITE_WOOL,
-                        Blocks.SANDSTONE, Blocks.COARSE_DIRT, Blocks.SANDSTONE, Blocks.RED_SANDSTONE,
+                        Blocks.SANDSTONE, Blocks.SANDSTONE, Blocks.RED_SANDSTONE,
                         Blocks.SAND, Blocks.DEAD_BUSH, 1, false);
                 case ROCKY -> new Palette(Blocks.SPRUCE_LOG, Blocks.DARK_OAK_PLANKS, Blocks.GRAY_WOOL,
-                        Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.ANDESITE, Blocks.TUFF,
+                        Blocks.GRAVEL, Blocks.ANDESITE, Blocks.TUFF,
                         Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET, 1, false);
                 case VOLCANIC -> new Palette(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.BLACK_WOOL,
-                        Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.BASALT, Blocks.POLISHED_BLACKSTONE,
+                        Blocks.GRAVEL, Blocks.BASALT, Blocks.POLISHED_BLACKSTONE,
                         Blocks.GRAVEL, Blocks.DEAD_BUSH, 0, false);
                 case AQUATIC -> throw new IllegalArgumentException("Aquatic biomes do not receive a camp palette");
             };
