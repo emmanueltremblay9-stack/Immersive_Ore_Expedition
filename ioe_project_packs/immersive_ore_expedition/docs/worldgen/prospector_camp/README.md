@@ -89,20 +89,27 @@ Classification priority is fixed:
 aquatic/shoreline skip -> snowy -> volcanic -> arid -> wetland -> tropical -> rocky -> conifer -> temperate
 ```
 
-| Family | Structural palette | Host-rock palette | Vegetation/geometry |
-|---|---|---|---|
-| TEMPERATE | oak, pale wool, coarse dirt/path | stone, andesite | 2 short-grass accents, ground-set shelter |
-| CONIFER | spruce, gray wool, podzol | cobble, mossy cobble | 2 fern accents, two-sided windbreak, sheltered log reserve |
-| SNOWY | spruce, low gray roof, gravel | stone, cobble | 2 persistent low spruce-leaf shrubs, rear windbreak, covered log cache |
-| WETLAND | mangrove, brown wool, packed mud walk | mud brick, mossy cobble | 2 moss-carpet accents, raised shelter deck |
-| TROPICAL | jungle wood, warm roof, rooted dirt | mossy cobble, tuff | 3 fern accents, raised deck, open jungle-fence lattice |
-| ARID | acacia, pale roof, sandstone ground | sandstone, red sandstone | 1 dead-bush accent, upper pale-wool shade valance |
-| ROCKY | sparse spruce/dark wood, gray roof, gravel | andesite, tuff | 1 moss-carpet accent, paired two-block rock anchors |
-| VOLCANIC | dark oak, black roof, gravel | basalt, polished blackstone | no vegetation, compact stone screen, gear plinth, unlit fire |
+| Family | Structural palette and family ground | Classified PATH floor | Host-rock palette | Vegetation/geometry |
+|---|---|---|---|---|
+| TEMPERATE | oak, pale wool, coarse dirt | `minecraft:dirt_path` | stone, andesite | 2 short-grass accents, ground-set shelter |
+| CONIFER | spruce, gray wool, podzol | `minecraft:dirt_path` | cobble, mossy cobble | 2 fern accents, two-sided windbreak, sheltered log reserve |
+| SNOWY | spruce, low gray roof, gravel | `minecraft:dirt_path` | stone, cobble | 2 persistent low spruce-leaf shrubs, rear windbreak, covered log cache |
+| WETLAND | mangrove, brown wool, packed mud | `minecraft:dirt_path` | mud brick, mossy cobble | 2 moss-carpet accents, raised shelter deck |
+| TROPICAL | jungle wood, warm roof, rooted dirt | `minecraft:dirt_path` | mossy cobble, tuff | 3 fern accents, raised deck, open jungle-fence lattice |
+| ARID | acacia, pale roof, sandstone ground | `minecraft:dirt_path` | sandstone, red sandstone | 1 dead-bush accent, upper pale-wool shade valance |
+| ROCKY | sparse spruce/dark wood, gray roof, gravel | `minecraft:dirt_path` | andesite, tuff | 1 moss-carpet accent, paired two-block rock anchors |
+| VOLCANIC | dark oak, black roof, gravel | `minecraft:dirt_path` | basalt, polished blackstone | no vegetation, compact stone screen, gear plinth, unlit fire |
 
 Volcanic membership reuses the existing audited `ip_lava_volcano` biome tag through an IOE visual tag. Aquatic,
 ocean, river, and beach tags skip cleanly; no shoreline heuristic is invented. Visual classification is independent
 from mineral-profile resolution.
+
+Only the floor block below a column intentionally assigned `ComponentRole.PATH` uses `minecraft:dirt_path`, in
+all eight supported families and after the `ABANDONED` state overlay. `ACCESS` columns and their detour floors keep
+their existing behavior and family materials. Every remaining `PATH` column has two clear blocks above its floor,
+so wetland and tropical routes remain open beneath no shelter/cover block; the terrain gate still rejects
+fluid-covered ground. This change does not alter the raised shelter decks, foundations, sparse family ground,
+entrances, route geometry, or the aquatic skip.
 
 ## Determinism
 

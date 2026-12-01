@@ -42,6 +42,10 @@ All eight non-aquatic visual families reuse the established Surface 01 palette. 
 remain an explicit placement skip. Wetland and tropical entrances retain their raised deck; arid overlays do
 not place falling blocks; volcanic overlays contain neither fire nor lava.
 
+The abandoned composer preserves `minecraft:dirt_path` on floors whose final role remains `PATH`. Its clear
+standing/headroom columns are unchanged. Collapsed detour floors remain `ACCESS` and retain their existing
+family material; no shelter, foundation, entrance, or route geometry is moved by the path-material rule.
+
 ## Static evidence
 
 - `ABANDONED_STATE_MATRIX.csv` covers all 200 quality/family/state eligibility combinations.

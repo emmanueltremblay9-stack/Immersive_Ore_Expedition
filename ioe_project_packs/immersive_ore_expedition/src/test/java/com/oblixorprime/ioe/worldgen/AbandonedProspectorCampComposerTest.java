@@ -176,6 +176,45 @@ class AbandonedProspectorCampComposerTest {
         }
     }
 
+    @Test
+    void classifiedPathFloorsStayVanillaDirtPathInNonTemperateWetlandAndConiferCamps() {
+        for (ProspectorCampVisualFamily family : List.of(
+                ProspectorCampVisualFamily.CONIFER,
+                ProspectorCampVisualFamily.WETLAND
+        )) {
+            for (SupportedPair pair : SUPPORTED_PAIRS) {
+                long seed = SUPPORTED_SEEDS.get(new SupportedKey(
+                        pair.quality(),
+                        pair.state(),
+                        Rotation.NONE
+                ));
+                String diagnostic = family + "/" + pair.quality() + "/" + pair.state() + "/seed=" + seed;
+                ProspectorCampContext context = new ProspectorCampContext(
+                        family,
+                        seed,
+                        false,
+                        ProspectorCampArchetype.ABANDONED
+                );
+                assertEquals(Rotation.NONE, context.rotation(), diagnostic);
+
+                ProspectorCampOutcropComposer.Composition active = ProspectorCampOutcropComposer.compose(
+                        SHAFT_ORIGIN,
+                        pair.quality(),
+                        context
+                );
+                AbandonedProspectorCampComposer.Composition abandoned = AbandonedProspectorCampComposer.compose(
+                        SHAFT_ORIGIN,
+                        pair.quality(),
+                        context
+                );
+
+                assertEquals(pair.state(), abandoned.abandonedState(), diagnostic);
+                assertCommonOutputInvariants(abandoned, active, diagnostic);
+                assertStateSpecificObservable(abandoned, active, diagnostic);
+            }
+        }
+    }
+
     @ParameterizedTest(name = "supported[{index}] {0}")
     @MethodSource("supportedCases")
     void everySupportedStateQualityRotationSatisfiesIndependentOutputInvariants(SupportedCase testCase) {
@@ -363,6 +402,7 @@ class AbandonedProspectorCampComposerTest {
             assertEquals(anchorChunk, new ChunkPos(pos), diagnostic + " pos=" + pos);
             assertTrue(pos.getY() >= minimumY && pos.getY() <= maximumY, diagnostic + " pos=" + pos);
         });
+        assertClassifiedPathFloors(composition, active, diagnostic);
         assertTrue(horizontalSpan(composition.blocks().keySet(), true)
                 <= composition.qualitySpec().placedFootprint(), diagnostic);
         assertTrue(horizontalSpan(composition.blocks().keySet(), false)
@@ -400,8 +440,6 @@ class AbandonedProspectorCampComposerTest {
                     diagnostic
             );
             case WEATHERED -> {
-                assertTrue(changedBelowRole(composition, active, ProspectorCampOutcropComposer.ComponentRole.PATH),
-                        diagnostic);
                 assertTrue(hasClearedShelterRoof(composition, active), diagnostic);
             }
             case COLLAPSED -> {
@@ -449,17 +487,6 @@ class AbandonedProspectorCampComposerTest {
                 .anyMatch(pos -> !Objects.equals(composition.blocks().get(pos), active.blocks().get(pos)));
     }
 
-    private static boolean changedBelowRole(
-            AbandonedProspectorCampComposer.Composition composition,
-            ProspectorCampOutcropComposer.Composition active,
-            ProspectorCampOutcropComposer.ComponentRole role
-    ) {
-        return composition.reservedSurfaceColumns().entrySet().stream()
-                .filter(entry -> entry.getValue() == role)
-                .map(entry -> entry.getKey().below())
-                .anyMatch(pos -> !Objects.equals(composition.blocks().get(pos), active.blocks().get(pos)));
-    }
-
     private static boolean changedToAirAtRole(
             AbandonedProspectorCampComposer.Composition composition,
             ProspectorCampOutcropComposer.Composition active,
@@ -479,6 +506,40 @@ class AbandonedProspectorCampComposerTest {
         return columnsWithRole(composition, ProspectorCampOutcropComposer.ComponentRole.SHELTER).stream()
                 .map(pos -> pos.above(roofOffset))
                 .anyMatch(pos -> isAir(composition.blocks().get(pos)) && !isAir(active.blocks().get(pos)));
+    }
+
+    private static void assertClassifiedPathFloors(
+            AbandonedProspectorCampComposer.Composition composition,
+            ProspectorCampOutcropComposer.Composition active,
+            String diagnostic
+    ) {
+        Set<BlockPos> plannedPathFloors = new HashSet<>();
+        active.reservedSurfaceColumns().forEach((column, role) -> {
+            if (role == ProspectorCampOutcropComposer.ComponentRole.PATH) {
+                plannedPathFloors.add(column.below());
+            }
+        });
+        Set<BlockPos> finalPathFloors = new HashSet<>();
+        composition.reservedSurfaceColumns().forEach((column, role) -> {
+            if (role == ProspectorCampOutcropComposer.ComponentRole.PATH) {
+                finalPathFloors.add(column.below());
+                assertEquals(Blocks.DIRT_PATH.defaultBlockState(), composition.blocks().get(column.below()),
+                        diagnostic + " classified PATH floor at " + column);
+                assertAir(composition.blocks(), column, diagnostic + " PATH standing space");
+                assertAir(composition.blocks(), column.above(), diagnostic + " PATH headroom");
+            }
+        });
+        Set<BlockPos> actualDirtPathFloors = new HashSet<>();
+        composition.blocks().forEach((pos, state) -> {
+            if (state.is(Blocks.DIRT_PATH)) {
+                actualDirtPathFloors.add(pos);
+            }
+        });
+        assertFalse(finalPathFloors.isEmpty(), diagnostic + " has no classified PATH floor");
+        assertTrue(plannedPathFloors.containsAll(finalPathFloors),
+                diagnostic + " added a PATH floor outside the active plan");
+        assertTrue(plannedPathFloors.containsAll(actualDirtPathFloors),
+                diagnostic + " changed a non-PATH floor to dirt_path");
     }
 
     private static NormalizedObservation inverseNormalizedObservation(

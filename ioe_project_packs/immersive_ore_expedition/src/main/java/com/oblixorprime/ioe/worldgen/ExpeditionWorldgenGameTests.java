@@ -332,6 +332,57 @@ public final class ExpeditionWorldgenGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void wetlandProspectorPathSurvivesPlacementAndNeighborUpdates(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos testChunk = new ChunkPos(helper.absolutePos(new BlockPos(16, 24, 16)));
+        BlockPos origin = new BlockPos(testChunk.getMinBlockX() + 4, 41, testChunk.getMinBlockZ() + 6);
+        fillTestChunk(level, testChunk);
+
+        SiteQuality quality = SiteQuality.DRY;
+        ProspectorCampContext context = new ProspectorCampContext(
+                ProspectorCampVisualFamily.WETLAND,
+                0x51A7E5EEDL,
+                false
+        );
+        ProspectorCampOutcropComposer.Composition composition = ProspectorCampOutcropComposer.compose(
+                origin,
+                quality,
+                context
+        );
+        ExpeditionSiteBlockPlan plan = prospectorCampPlan(origin, quality, 211L, context);
+        helper.assertTrue(IoeExpeditionPlanPlacement.apply(level, plan).isPresent(),
+                "The wetland prospector-camp plan was rejected before path placement");
+
+        long checkedPaths = 0L;
+        for (Map.Entry<BlockPos, ProspectorCampOutcropComposer.ComponentRole> entry
+                : composition.reservedSurfaceColumns().entrySet()) {
+            if (entry.getValue() != ProspectorCampOutcropComposer.ComponentRole.PATH) {
+                continue;
+            }
+            BlockPos column = entry.getKey();
+            BlockPos floor = column.below();
+            var pathState = level.getBlockState(floor);
+            helper.assertTrue(pathState.is(Blocks.DIRT_PATH),
+                    "Wetland PATH floor changed at " + floor + ": " + pathState);
+            helper.assertTrue(!pathState.getCollisionShape(level, floor).isEmpty(),
+                    "Wetland PATH floor has no walkable collision surface at " + floor);
+            BlockPos support = floor.below();
+            helper.assertTrue(!level.getBlockState(support).getCollisionShape(level, support).isEmpty(),
+                    "Wetland PATH floor lost its solid support at " + floor);
+            helper.assertTrue(level.getBlockState(column).isAir()
+                            && level.getBlockState(column.above()).isAir(),
+                    "Wetland PATH is covered or lacks two-block clearance at " + column);
+
+            level.updateNeighborsAt(column, Blocks.AIR);
+            helper.assertTrue(level.getBlockState(floor).is(Blocks.DIRT_PATH),
+                    "Wetland PATH converted after an air-neighbor update at " + floor);
+            checkedPaths++;
+        }
+        helper.assertTrue(checkedPaths > 0L, "Wetland composition exposed no classified PATH segment");
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 400)
     public static void prospectorCampDomumPayloadPlacement(GameTestHelper helper) {
         boolean expectDomumRuntime = Boolean.getBoolean("ioe.expectDomumRuntime");
