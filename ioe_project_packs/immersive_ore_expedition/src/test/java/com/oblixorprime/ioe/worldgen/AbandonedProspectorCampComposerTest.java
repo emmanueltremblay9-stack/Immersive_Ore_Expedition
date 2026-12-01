@@ -415,8 +415,15 @@ class AbandonedProspectorCampComposerTest {
         assertTrue(route.stream().anyMatch(pos -> cardinallyAdjacent(pos, composition.shelterEntrance())), diagnostic);
         assertFinalOccupancyReachability(composition, active.shaftHatchColumns(), diagnostic);
 
-        assertAir(composition.blocks(), composition.shelterEntrance(), diagnostic);
-        assertAir(composition.blocks(), composition.shelterEntrance().above(), diagnostic);
+        int entranceStandingOffset = hasRaisedShelter(composition.visualFamily()) ? 1 : 0;
+        if (entranceStandingOffset == 1) {
+            BlockState entranceFloor = composition.blocks().get(composition.shelterEntrance());
+            assertNotNull(entranceFloor, diagnostic + " missing raised entrance floor");
+            assertFalse(entranceFloor.isAir(), diagnostic + " raised entrance has no supporting deck");
+        }
+        BlockPos entranceFeet = composition.shelterEntrance().above(entranceStandingOffset);
+        assertAir(composition.blocks(), entranceFeet, diagnostic + " entrance feet");
+        assertAir(composition.blocks(), entranceFeet.above(), diagnostic + " entrance headroom");
         active.shaftHatchColumns().forEach(hatch -> {
             assertAir(composition.blocks(), hatch.above(), diagnostic);
             assertAir(composition.blocks(), hatch.above(2), diagnostic);
@@ -884,6 +891,10 @@ class AbandonedProspectorCampComposerTest {
 
     private static boolean isAir(BlockState state) {
         return state != null && state.isAir();
+    }
+
+    private static boolean hasRaisedShelter(ProspectorCampVisualFamily family) {
+        return family == ProspectorCampVisualFamily.WETLAND || family == ProspectorCampVisualFamily.TROPICAL;
     }
 
     private static String canonicalDigest(AbandonedProspectorCampComposer.Composition composition) {
