@@ -607,14 +607,22 @@ def validate_exhaustive_junit(
             and "assertFinalOccupancyReachability(" in common_invariant_body
             and "assertCommonOutputInvariants(first, active, diagnostic)" in invariant_body,
             "dedicated and exhaustive tests do not reuse the shared reachability oracle")
-    require("assertAir(composition.blocks(), composition.shelterEntrance(), diagnostic)"
+    require("int entranceStandingOffset = hasRaisedShelter(composition.visualFamily()) ? 1 : 0;"
             in common_invariant_body
-            and "assertAir(composition.blocks(), composition.shelterEntrance().above(), diagnostic)"
+            and "assertFalse(entranceFloor.isAir(), diagnostic + \" raised entrance has no supporting deck\")"
             in common_invariant_body
+            and "BlockPos entranceFeet = composition.shelterEntrance().above(entranceStandingOffset);"
+            in common_invariant_body
+            and "assertAir(composition.blocks(), entranceFeet, diagnostic + \" entrance feet\")"
+            in common_invariant_body
+            and "assertAir(composition.blocks(), entranceFeet.above(), diagnostic + \" entrance headroom\")"
+            in common_invariant_body
+            and "family == ProspectorCampVisualFamily.WETLAND || family == ProspectorCampVisualFamily.TROPICAL"
+            in method_body(test, "hasRaisedShelter")
             and "active.shaftHatchColumns().forEach(hatch ->" in common_invariant_body
             and "assertAir(composition.blocks(), hatch.above(), diagnostic)" in common_invariant_body
             and "assertAir(composition.blocks(), hatch.above(2), diagnostic)" in common_invariant_body,
-            "common invariants no longer enforce shelter entrance and shaft hatch clearance")
+            "common invariants no longer enforce raised shelter support, entrance clearance, and shaft hatch clearance")
     require("new BlockPos(" not in regression_cases_body and "new BlockPos(" not in regression_body,
             "role-aware regression contains hard-coded composition coordinates")
     for evidence_surface in (
